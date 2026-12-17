@@ -1,0 +1,4 @@
+flet
+reportlab
+arabic-reshaper
+python-bidi

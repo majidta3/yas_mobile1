@@ -1,0 +1,20 @@
+[project]
+name = "yas_mobile"
+version = "1.3.0"
+description = "مدیریت ساختمان یاس — موبایل و دسکتاپ"
+requires-python = ">=3.10"
+dependencies = [
+    "flet",
+    "reportlab",
+    "arabic-reshaper",
+    "python-bidi",
+]
+
+[tool.flet]
+org = "ir.yasbuilding"
+product = "Yas Building"
+company = "Yas"
+copyright = "Copyright (C) 2026"
+
+[tool.flet.app]
+path = "."
