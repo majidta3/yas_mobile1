@@ -1,0 +1,57 @@
+name: Build Flet APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Free up disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/build-tools/30.* /usr/local/lib/android/sdk/platforms/android-29 /usr/local/lib/android/sdk/platforms/android-30 || true
+          rm -rf ~/.gradle/caches/transforms-* /tmp/* || true
+          df -h
+
+      - name: Check project files
+        run: |
+          ls -la
+          test -f main.py || (echo "Error: main.py not found in repository root" && exit 1)
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip --no-cache-dir
+          if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi
+          pip install --no-cache-dir flet
+          rm -rf ~/.cache/pip ~/.cache/* || true
+          df -h
+
+      - name: Build Android APK
+        run: flet build apk --yes
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yas_mobile-apk
+          path: build/apk/*.apk
+          if-no-files-found: error
